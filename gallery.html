@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Фотогалерея</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <h1>Светлой памяти</h1>
+  <nav>
+    <a href="index.html">Биография</a>
+    <a href="gallery.html" class="active">Фотогалерея</a>
+  </nav>
+</header>
+<main>
+  <section class="gallery-toolbar">
+    <button id="slideshowToggle" type="button">▶ Слайдшоу</button>
+    <span id="slideshowNote">клик по фото — открыть крупно</span>
+  </section>
+
+  <div class="gallery" id="gallery"></div>
+
+  <!-- крупное фото поверх страницы -->
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="lightbox-close" id="lbClose" type="button">✕</button>
+    <button class="lb-nav lb-prev" id="lbPrev" type="button">‹</button>
+    <div class="lightbox-body">
+      <img id="lbImg" alt="фото">
+      <p id="lbCaption"></p>
+    </div>
+    <button class="lb-nav lb-next" id="lbNext" type="button">›</button>
+  </div>
+
+  <section class="memories">
+    <h2>Воспоминания близких</h2>
+    <p class="memories-intro">Здесь — то, что хочется сказать об Альбине вслух. Оставьте своё слово: короткое или длинное, в прозе или стихах. Всё, что вы напишете, останется здесь — как живой альбом памяти.</p>
+
+    <form id="memoryForm" class="memory-form" autocomplete="off">
+      <div class="form-row">
+        <label for="name">Ваше имя</label>
+        <input type="text" id="name" name="name" placeholder="Имя и отчество" required>
+      </div>
+      <div class="form-row">
+        <label for="relation">Кем приходитесь</label>
+        <input type="text" id="relation" name="relation" placeholder="мама / дочь / подруга / коллега / соседка">
+      </div>
+      <div class="form-row">
+        <label for="message">Воспоминание</label>
+        <textarea id="message" name="message" rows="4" placeholder="Расскажите, какой она была, что сделала для вас, какую фразу вы помните…" required></textarea>
+      </div>
+      <button type="submit">Добавить воспоминание</button>
+    </form>
+
+    <div id="memoriesList" class="memories-list"></div>
+  </section>
+</main>
+<footer class="site-footer"><p>С любовью и благодарностью.</p></footer>
+<script src="gallery.js"></script>
+</body>
+</html>
