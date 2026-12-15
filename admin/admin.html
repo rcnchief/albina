@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Админ-панель — добавить фото в галерею памяти</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body { padding: 20px; max-width: 800px; margin: auto; }
+  .form-row { display: flex; flex-direction: column; margin-bottom: 14px; }
+  .form-row label { margin-bottom: 6px; font-weight: 600; }
+  .form-row input, .form-row textarea { padding: 10px; border: 1px solid #c9bdaa; border-radius: 4px; font-family: inherit; }
+  .form-row textarea { min-height: 100px; }
+  .btn { padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 1rem; }
+  .btn-primary { background: #8c3d3d; color: #fff; }
+  .btn-primary:hover { background: #6b2b2b; }
+  .btn-secondary { background: #f1ece2; color: #3a3329; border: 1px solid #c9bdaa; margin-left: 10px; }
+  .status { margin-top: 12px; padding: 10px; border-radius: 4px; display: none; }
+  .status.ok { background: #e6f9e6; color: #1a6b1a; border: 1px solid #a0e0a0; display: block; }
+  .status.err { background: #fdecea; color: #a01a1a; border: 1px solid #f0a0a0; display: block; }
+  .hint { font-size: 0.9rem; color: #7a6e5d; margin-top: 4px; }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <h1>Админ-панель памяти</h1>
+  <nav>
+    <a href="../index.html">Главная</a>
+    <a href="../gallery.html">Галерея</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Добавить новое фото в галерею</h2>
+    <p class="hint">Файл будет загружен в папку photos/ и добавлен в конец списка галереи. Подпись можно отредактировать позже в коде gallery.js.</p>
+    <form id="uploadForm" enctype="multipart/form-data">
+      <div class="form-row">
+        <label for="photo">Выберите фото (jpg, png, webp)</label>
+        <input type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png,.webp" required>
+      </div>
+      <div class="form-row">
+        <label for="caption">Подпись к фото</label>
+        <input type="text" id="caption" name="caption" placeholder="Например: Альбина за работой" required>
+      </div>
+      <button type="submit" class="btn btn-primary">Загрузить фото</button>
+      <button type="button" class="btn btn-secondary" id="backBtn">Назад в галерею</button>
+    </form>
+    <div id="status" class="status"></div>
+  </section>
+</main>
+<script>
+document.getElementById('uploadForm').addEventListener('submit', async function(e){
+  e.preventDefault();
+  const form = e.target;
+  const status = document.getElementById('status');
+  status.textContent = ''; status.className = 'status'; status.style.display = 'none';
+
+  const formData = new FormData(form);
+
+  try {
+    const res = await fetch('upload.php', {
+      method: 'POST',
+      body: formData
+    });
+    const data = await res.json();
+    if (data.ok) {
+      status.textContent = 'Фото загружено. Теперь откройте gallery.html и добавьте строку с этим фото в список photos в gallery.js.';
+      status.className = 'status ok';
+      form.reset();
+    } else {
+      status.textContent = 'Ошибка: ' + (data.error || 'неизвестная ошибка');
+      status.className = 'status err';
+    }
+  } catch (err) {
+    status.textContent = 'Ошибка сети: ' + err;
+    status.className = 'status err';
+  }
+});
+document.getElementById('backBtn').addEventListener('click', function(){
+  window.location.href = '../gallery.html';
+});
+</script>
+</body>
+</html>

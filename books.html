@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Книги Альбины</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="books_style_memorial.css">
+</head>
+<body>
+<header class="site-header">
+  <h1>Светлой памяти</h1>
+  <nav>
+    <a href="index.html">Биография</a>
+    <a href="gallery.html">Фотогалерея</a>
+    <a href="memories.html">Воспоминания</a>
+    <a href="books.html" class="active">Книги</a>
+  </nav>
+</header>
+<main class="books">
+  <h1>Книги Альбины</h1>
+  <p class="books-intro">Альбина написала двадцать четыре книги — под своим именем и под псевдонимом Альбина Счастливая. Здесь — полный перечень её произведений.</p>
+  <p class="books-intro">На корректуру у нее не было ни времени ни денег. Поэтому не судите строго за ошибки и ляпы в произведениях.</p>
+
+  <div id="booksList" class="books-list">
+    <!-- Список книг загрузится из books.json и обернётся в карточки -->
+  </div>
+</main>
+<footer class="site-footer"><p>С любовью и благодарностью.</p></footer>
+
+<script>
+// Скрипт загрузки и отрисовки книг в карточках
+(function () {
+  var container = document.getElementById('booksList');
+  if (!container) return;
+
+  fetch('books.json')
+    .then(function (res) { return res.json(); })
+    .then(function (books) {
+      if (!Array.isArray(books) || !books.length) {
+        container.innerHTML = '<p class="no-books">Список книг пока пуст.</p>';
+        return;
+      }
+      container.innerHTML = '';
+      books.forEach(function (book, index) {
+        var item = document.createElement('div');
+        item.className = 'book-item';
+
+        var numEl = document.createElement('div');
+        numEl.className = 'book-num';
+        // Исправлено: просто число, без ::before
+        numEl.textContent = (index + 1);
+
+        var titleEl = document.createElement('span');
+        titleEl.className = 'book-title';
+        titleEl.textContent = book.title;
+
+        item.appendChild(numEl);
+        item.appendChild(titleEl);
+        container.appendChild(item);
+      });
+    })
+    .catch(function () {
+      container.innerHTML = '<p class="no-books">Не удалось загрузить список книг.</p>';
+    });
+})();
+</script>
+</body>
+</html>

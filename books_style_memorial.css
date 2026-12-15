@@ -1,0 +1,97 @@
+/* Нежный мемориальный стиль для страницы «Книги Альбины» */
+
+.books {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  background: #f7f3eb; /* пастельно-бежевый фон, как старая бумага */
+  color: #3a2f23;      /* тёплый тёмно-коричневый текст */
+  font-family: 'Georgia', 'Times New Roman', serif;
+}
+
+.books h1 {
+  font-weight: normal;
+  font-size: 2rem;
+  text-align: center;
+  margin-bottom: 12px;
+  color: #b8860b;      /* золотисто-жёлтый заголовок */
+  letter-spacing: 0.03em;
+}
+
+.books-intro {
+  text-align: center;
+  margin-bottom: 36px;
+  line-height: 1.7;
+  max-width: 720px;
+  margin-left: auto;
+  margin-right: auto;
+  color: #6b5d4f;
+  font-size: 1rem;
+}
+
+.books-list {
+  display: grid;
+  gap: 14px;
+}
+
+.book-item {
+  display: flex;
+  align-items: center;
+  padding: 14px 18px;
+  background: #fffaf0; /* кремовый фон карточки */
+  border: 1px solid #e4ddd3;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  font-style: italic;   /* названия книг — как рукописные записи */
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.book-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+}
+
+.book-num {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f1e6c8; /* цвет тёплого дерева */
+  color: #5a4f41;
+  border-radius: 50%;
+  font-weight: bold;
+  font-size: 0.9rem;
+  margin-right: 14px;
+  font-style: normal;
+}
+
+.book-title {
+  flex-grow: 1;
+  color: #3a2f23;
+}
+
+/* Разделители между блоками книг — тонкие линии цвета дерева */
+.book-sep {
+  height: 1px;
+  background: #d9c7a8;
+  margin: 12px 0;
+  border: none;
+}
+
+/* Маленькая иконка пера перед номером (по желанию) */
+.book-num::before {
+  content: '✎';
+  margin-right: 4px;
+  font-size: 0.75rem;
+}
+
+/* Адаптация под мобильные */
+@media (max-width: 600px) {
+  .books { padding: 30px 15px; }
+  .book-item { padding: 12px 14px; font-size: 1rem; }
+  .book-num { width: 32px; height: 32px; margin-right: 10px; }
+}

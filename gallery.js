@@ -10,7 +10,65 @@
     { file: "photo4.jpg", caption: "Чёрно-белый кадр — молитва, усталость и тихая надежда. Здесь слышно, как она просила сил жить дальше." },
     { file: "photo5.jpg", caption: "В красном с веерами — артистичная, праздничная, умеющая превратить любой день в маленький спектакль." },
     { file: "photo6.jpg", caption: "С золотым нимбом — почти иконописный образ. Альбина Счастливая: та, что писала книги о свете даже в темноте." },
-    { file: "photo7.jpg", caption: "Среди книг — читательница и писательница. Здесь её дом, её мир, её двадцать одна книга." }
+    { file: "photo7.jpg", caption: "Среди книг — читательница и писательница. Здесь её дом, её мир, её двадцать одна книга." },
+    { file: "photo8.jpg", caption: "Эксперимент с цветом волос." },
+    { file: "photo9.jpg", caption: "" },
+    { file: "photo10.jpg", caption: "" },
+    { file: "photo11.jpg", caption: "" },
+    { file: "photo12.jpg", caption: "" },
+    { file: "photo13.jpg", caption: "" },
+    { file: "photo14.jpg", caption: "" },
+    { file: "photo15.jpg", caption: "" },
+    { file: "photo16.jpg", caption: "" },
+    { file: "photo17.jpg", caption: "" },
+    { file: "photo18.jpg", caption: "" },
+    { file: "photo19.jpg", caption: "" },
+    { file: "photo20.jpg", caption: "" },
+    { file: "photo21.jpg", caption: "" },
+    { file: "photo22.jpg", caption: "" },
+    { file: "photo23.jpg", caption: "" },
+    { file: "photo24.jpg", caption: "" },
+    { file: "photo25.jpg", caption: "" },
+    { file: "photo26.jpg", caption: "" },
+    { file: "photo27.jpg", caption: "" },
+    { file: "photo28.jpg", caption: "" },
+    { file: "photo29.jpg", caption: "" },
+    { file: "photo30.jpg", caption: "" },
+    { file: "photo31.jpg", caption: "" },
+    { file: "photo32.jpg", caption: "" },
+    { file: "photo33.jpg", caption: "" },
+    { file: "photo34.jpg", caption: "" },
+    { file: "photo35.jpg", caption: "" },
+    { file: "photo36.jpg", caption: "" },
+    { file: "photo37.jpg", caption: "" },
+    { file: "photo38.jpg", caption: "" },
+    { file: "photo39.jpg", caption: "" },
+    { file: "photo40.jpg", caption: "" },
+    { file: "photo41.jpg", caption: "" },
+    { file: "photo42.jpg", caption: "" },
+    { file: "photo43.jpg", caption: "" },
+    { file: "photo44.jpg", caption: "" },
+    { file: "photo45.jpg", caption: "" },
+    { file: "photo46.jpg", caption: "" },
+    { file: "photo47.jpg", caption: "" },
+    { file: "photo48.jpg", caption: "" },
+    { file: "photo49.jpg", caption: "" },
+    { file: "photo50.jpg", caption: "" },
+    { file: "photo51.jpg", caption: "" },
+    { file: "photo52.jpg", caption: "" },
+    { file: "photo53.jpg", caption: "" },
+    { file: "photo54.jpg", caption: "" },
+    { file: "photo55.jpg", caption: "" },
+    { file: "photo56.jpg", caption: "" },
+    { file: "photo57.jpg", caption: "" },
+    { file: "photo58.jpg", caption: "" },
+    { file: "photo59.jpg", caption: "" },
+    { file: "photo60.jpg", caption: "" },
+    { file: "photo61.jpg", caption: "" },
+    { file: "photo62.jpg", caption: "" },
+    { file: "photo63.jpg", caption: "" },
+    { file: "photo64.jpg", caption: "" }
+
   ];
 
   var galleryEl = document.getElementById("gallery");
@@ -20,7 +78,7 @@
   var toggleBtn = document.getElementById("slideshowToggle");
   var current = 0;
   var slideshowTimer = null;
-  var SLIDESHOW_MS = 4000;
+  var SLIDESHOW_MS = 5000;
 
   function buildGallery() {
     if (!galleryEl) return;
@@ -92,74 +150,4 @@
   toggleBtn.addEventListener("click", toggleSlideshow);
 
   buildGallery();
-
-  // ---- воспоминания близких ----
-  (function () {
-    var form = document.getElementById("memoryForm");
-    var list = document.getElementById("memoriesList");
-
-    function loadMemories() {
-      var saved = localStorage.getItem("memories");
-      if (!saved) return [];
-      try { return JSON.parse(saved); } catch (e) { return []; }
-    }
-
-    function saveMemories(arr) {
-      localStorage.setItem("memories", JSON.stringify(arr));
-    }
-
-    function render() {
-      var memories = loadMemories();
-      if (!memories.length) {
-        list.innerHTML = '<p class="no-memories">Пока никто не оставил воспоминание. Будьте первым.</p>';
-        return;
-      }
-      list.innerHTML = "";
-      memories.forEach(function (m) {
-        var item = document.createElement("div");
-        item.className = "memory-item";
-        var header = document.createElement("div");
-        header.className = "memory-header";
-        var nameEl = document.createElement("span");
-        nameEl.className = "memory-name";
-        nameEl.textContent = m.name;
-        var relEl = document.createElement("span");
-        relEl.className = "memory-relation";
-        relEl.textContent = m.relation ? "(" + m.relation + ")" : "";
-        var dateEl = document.createElement("span");
-        dateEl.className = "memory-date";
-        dateEl.textContent = m.date;
-        header.appendChild(nameEl);
-        header.appendChild(relEl);
-        header.appendChild(dateEl);
-        var textEl = document.createElement("p");
-        textEl.className = "memory-text";
-        textEl.textContent = m.message;
-        item.appendChild(header);
-        item.appendChild(textEl);
-        list.appendChild(item);
-      });
-    }
-
-    if (form && list) {
-      form.addEventListener("submit", function (e) {
-        e.preventDefault();
-        var name = form.name.value.trim();
-        var relation = form.relation.value.trim();
-        var message = form.message.value.trim();
-        if (!name || !message) return;
-        var memories = loadMemories();
-        memories.unshift({
-          name: name,
-          relation: relation,
-          date: new Date().toLocaleDateString() + " " + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          message: message
-        });
-        saveMemories(memories);
-        form.reset();
-        render();
-      });
-      render();
-    }
-  })();
 })();
