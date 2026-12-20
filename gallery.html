@@ -1,13 +1,123 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Фотогалерея</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="books_style_memorial.css"> <!-- если нужен общий стиль -->
+<style>
+  .gallery-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  #slideshowToggle {
+    padding: 8px 18px;
+    border: 1px solid #c9bdaa;
+    background: #f1ece2;
+    color: #3a3329;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 1rem;
+  }
+  #slideshowToggle[aria-pressed="true"] {
+    background: #8c3d3d;
+    color: #fff;
+    border-color: #8c3d3d;
+  }
+  #slideshowNote {
+    color: #7a6e5d;
+    font-size: 0.95rem;
+  }
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .gallery a {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+  }
+  .gallery img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 4px;
+    display: block;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .gallery img:hover {
+    transform: scale(1.02);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+  }
+
+  /* лайтбокс */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .lightbox.active {
+    visibility: visible;
+    opacity: 1;
+  }
+  .lightbox-body {
+    max-width: 92vw;
+    max-height: 86vh;
+    text-align: center;
+    position: relative;
+  }
+  .lightbox-body img {
+    max-width: 92vw;
+    max-height: 78vh;
+    border-radius: 6px;
+  }
+  .lightbox-close {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 1.8rem;
+    cursor: pointer;
+  }
+  .lb-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0,0,0,0.5);
+    color: #fff;
+    border: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    font-size: 1.6rem;
+    cursor: pointer;
+  }
+  .lb-prev { left: 14px; }
+  .lb-next { right: 14px; }
+
+  /* статус загрузки */
+  .gallery-status {
+    text-align: center;
+    color: #7a6e5d;
+    margin: 40px 0;
+    font-style: italic;
+  }
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -19,26 +129,158 @@
     <a href="books.html">Книги</a>
   </nav>
 </header>
+
 <main>
   <section class="gallery-toolbar">
     <button id="slideshowToggle" type="button">▶ Слайдшоу</button>
     <span id="slideshowNote">клик по фото — открыть крупно</span>
   </section>
 
-  <div class="gallery" id="gallery"></div>
+  <div id="gallery" class="gallery">
+    <!-- Фотографии загрузятся из gallery.json -->
+  </div>
 
-  <!-- крупное фото поверх страницы -->
-  <div class="lightbox" id="lightbox" hidden>
+  <div id="galleryStatus" class="gallery-status">Загрузка фотографий...</div>
+
+  <!-- лайтбокс -->
+  <div id="lightbox" class="lightbox">
     <button class="lightbox-close" id="lbClose" type="button">✕</button>
-    <button class="lb-nav lb-prev" id="lbPrev" type="button">‹</button>
     <div class="lightbox-body">
       <img id="lbImg" alt="фото">
-      <p id="lbCaption"></p>
+      <p id="lbCaption" style="margin-top:12px; color:#e8dfd0;"></p>
     </div>
+    <button class="lb-nav lb-prev" id="lbPrev" type="button">‹</button>
     <button class="lb-nav lb-next" id="lbNext" type="button">›</button>
   </div>
 </main>
+
 <footer class="site-footer"><p>С любовью и благодарностью.</p></footer>
-<script src="gallery.js"></script>
+
+<script>
+// --- галерея из gallery.json ---
+(function () {
+  var galleryEl = document.getElementById("gallery");
+  var statusEl = document.getElementById("galleryStatus");
+  var lightbox = document.getElementById("lightbox");
+  var lbImg = document.getElementById("lbImg");
+  var lbCaption = document.getElementById("lbCaption");
+  var toggleBtn = document.getElementById("slideshowToggle");
+
+  var photos = [];        // список из gallery.json
+  var current = 0;        // индекс текущего фото в слайдшоу
+  var slideshowTimer = null;
+  var SLIDESHOW_MS = 4000;
+
+  function showStatus(msg) {
+    statusEl.textContent = msg;
+  }
+
+  function buildGallery() {
+    if (!galleryEl) return;
+    galleryEl.innerHTML = "";
+    if (!photos.length) {
+      galleryEl.innerHTML = '<p class="no-photos">Фотографии не найдены.</p>';
+      return;
+    }
+    photos.forEach(function (p, i) {
+      var a = document.createElement("a");
+      a.href = "#";
+      a.setAttribute("role", "button");
+      a.setAttribute("tabindex", "0");
+      a.dataset.index = i;
+
+      var img = document.createElement("img");
+      img.src = p.file;
+      img.alt = p.caption || "";
+      img.loading = "lazy";
+
+      a.appendChild(img);
+      galleryEl.appendChild(a);
+
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        openLightbox(i);
+      });
+      a.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openLightbox(i);
+        }
+      });
+    });
+    showStatus("");
+  }
+
+  function openLightbox(i) {
+    current = i;
+    showSlide(current);
+    lightbox.classList.add("active");
+    document.addEventListener("keydown", onKey);
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove("active");
+    document.removeEventListener("keydown", onKey);
+  }
+
+  function showSlide(i) {
+    var p = photos[i];
+    lbImg.src = p.file;
+    lbImg.alt = p.caption || "";
+    lbCaption.textContent = p.caption || "";
+  }
+
+  function nextSlide() {
+    current = (current + 1) % photos.length;
+    showSlide(current);
+  }
+
+  function prevSlide() {
+    current = (current - 1 + photos.length) % photos.length;
+    showSlide(current);
+  }
+
+  function startSlideshow() {
+    stopSlideshow();
+    toggleBtn.setAttribute("aria-pressed", "true");
+    toggleBtn.textContent = "⏸ Пауза";
+    slideshowTimer = setInterval(nextSlide, SLIDESHOW_MS);
+  }
+
+  function stopSlideshow() {
+    if (slideshowTimer !== null) clearInterval(slideshowTimer);
+    slideshowTimer = null;
+    toggleBtn.setAttribute("aria-pressed", "false");
+    toggleBtn.textContent = "▶ Слайдшоу";
+  }
+
+  function toggleSlideshow() {
+    if (slideshowTimer === null) startSlideshow(); else stopSlideshow();
+  }
+
+  function onKey(e) {
+    if (e.key === "Escape") { closeLightbox(); }
+    else if (e.key === "ArrowRight") { nextSlide(); }
+    else if (e.key === "ArrowLeft") { prevSlide(); }
+    else if (e.key === " ") { e.preventDefault(); toggleSlideshow(); }
+  }
+
+  document.getElementById("lbClose").addEventListener("click", closeLightbox);
+  document.getElementById("lbNext").addEventListener("click", function () { nextSlide(); });
+  document.getElementById("lbPrev").addEventListener("click", function () { prevSlide(); });
+  toggleBtn.addEventListener("click", toggleSlideshow);
+
+  // Загрузка списка фото из gallery.json
+  fetch("gallery.json")
+    .then(function (res) { return res.ok ? res.json() : Promise.reject("Ошибка загрузки"); })
+    .then(function (data) {
+      photos = data || [];
+      buildGallery();
+    })
+    .catch(function () {
+      showStatus("Не удалось загрузить список фотографий.");
+    });
+})();
+</script>
 </body>
 </html>
